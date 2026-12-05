@@ -17,6 +17,7 @@ import lib.settings as settings
 import lib.wat as wat
 import lib.jobs as jobs
 import lib.torrent as torrent
+import lib.transmission as transmission
 from lib.torrent import DuplicateError
 from lib.wat import UpstreamError
 import lib.autofetch as autofetch
@@ -116,6 +117,7 @@ def artist():
     return render_template('error.html', title='Artist not found',
                            message=f'No results for "{query}". Check the spelling and try again.',
                            kind='warning'), 404
+  transmission.decorate(results)
   return render_template('artist.html', results=results, userinfo=database.userinfo(), settings=settings.get_all(), mappings=autofetch.mappings)
 
 
@@ -125,6 +127,14 @@ def want():
   torrent_id = request.form.get('torrent_id') or json.loads(request.form.get('data', '{}')).get('id')
   if not torrent_id:
     return "<button class='button' disabled>Missing id</button>"
+  local = transmission.state_for(torrent_id)
+  if local:
+    return render_template('_want_button.html', torrent={
+      'id': torrent_id,
+      'local_state': local['state'],
+      'local_ratio': local['ratio'],
+      'local_queued': False
+    })
   try:
     info = wat.get_torrent_info(torrent_id)
   except UpstreamError as e:
@@ -156,9 +166,28 @@ def settings_path():
     if request.form.get('setting') == 'api_key':
       output = {'class': 'alert-error', 'message': 'api key is read-only. use regenerate.'}
     else:
-      output = settings.update(request.form)
+      form = request.form.to_dict()
+      # An empty password field means "keep the stored one" rather than wipe it.
+      if form.get('setting') == 'transmission_auth' and not (form.get('value_2') or '').strip():
+        form['value_2'] = settings.get('transmission_auth')[2]
+      output = settings.update(form)
       wat.bust_handle_cache()
   return render_template('settings.html', settings=settings.get_all(), message=output['message'], message_class=output['class'], userinfo=database.userinfo())
+
+
+@app.route('/settings/test_transmission', methods=['POST'])
+@login_required
+def test_transmission_path():
+  result = transmission.test_connection()
+  if result['ok']:
+    message = 'Transmission OK: %d torrents, %d seeding (%d ms).' % (
+      result['torrents'], result['seeding'], result['ms'])
+    message_class = 'alert-success'
+  else:
+    message = 'Transmission unreachable: ' + result['error']
+    message_class = 'alert-error'
+  return render_template('settings.html', settings=settings.get_all(), message=message,
+                         message_class=message_class, userinfo=database.userinfo())
 
 
 @app.route('/settings/regenerate_api_key', methods=['POST'])
@@ -221,6 +250,7 @@ def api_artist_search():
   if results == 'no data' or not results:
     return jsonify({'error': 'artist not found', 'details': {'q': query}}), 404
 
+  transmission.decorate(results)
   return jsonify({'query': query, **results})
 
 
@@ -232,6 +262,14 @@ def api_download_create():
 
   if not torrent_id:
     return jsonify({'error': 'invalid request', 'details': {'missing': ['torrent_id']}}), 400
+
+  local = transmission.state_for(torrent_id)
+  if local:
+    return jsonify({'error': 'already in transmission client', 'details': {
+      'torrent_id': str(torrent_id),
+      'state': local['state'],
+      'ratio': local['ratio']
+    }}), 409
 
   try:
     info = wat.get_torrent_info(torrent_id)

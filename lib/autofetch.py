@@ -1,5 +1,6 @@
 from . import database
 from . import torrent
+from . import transmission
 from . import wat
 from enum import Enum
 
@@ -37,6 +38,9 @@ def create_subscription(data):
   ))
 
 def enqueue(data):
+  if transmission.state_for(data['id']):
+    print("Skipping, already in the torrent client")
+    return
   if not torrent.exists(data['id'], data['artist'], data['album']):
     print("Downloading")
     torrent.queue(data)

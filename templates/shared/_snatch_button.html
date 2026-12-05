@@ -1,0 +1,13 @@
+{% macro snatch_button(torrent) -%}
+{% if torrent.local_state == 'seeding' -%}
+<button class="button" disabled title="Seeding in Transmission (ratio {{ '%.2f'|format(torrent.local_ratio) }})">Seeding</button>
+{% elif torrent.local_state == 'complete' -%}
+<button class="button" disabled title="Already downloaded in Transmission">Downloaded</button>
+{% elif torrent.local_state == 'downloading' -%}
+<button class="button" disabled title="Already downloading in Transmission">In client</button>
+{% elif torrent.local_queued -%}
+<button class="button" disabled title="Queued to download">Queued</button>
+{% else -%}
+<a href="/want" class="js-download button" torrentId="{{ torrent.id }}">Download</a>
+{% endif -%}
+{%- endmacro %}

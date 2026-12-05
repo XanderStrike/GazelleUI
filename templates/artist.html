@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% block body %}
+{% from "shared/_snatch_button.html" import snatch_button %}
   <div class="row">
     <div class="three columns">
       <img src="/image_proxy?url={{ results.image | urlencode }}" width='100%' class="expandable-image"/>
@@ -71,11 +72,7 @@
                 <td class='small-up-column'>{{ torrent.seeders }}</td>
                 <td class='medium-up-column'>{{ torrent.leechers }}</td>
                 <td>
-                  {% if torrent.alreadySnatched == 1 %}
-                    <button class="button" disabled>Snatched!</button>
-                  {% else %}
-                    <a href="/want" class="js-download button" torrentId="{{ torrent.id }}">Download</a>
-                  {% endif %}
+                  {{ snatch_button(torrent) }}
                 </td>
               </tr>
             {% endfor %}

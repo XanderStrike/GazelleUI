@@ -70,6 +70,32 @@
       <input class="button u-pull-right" type="submit" value="Save">
     </form>
 
+    <h4>Transmission</h4>
+    <p>Optional. When set, releases that are already in this Transmission instance are marked and their download button is disabled.</p>
+    <form action="/settings" method="post">
+      <input type="hidden" value="transmission" name="setting">
+      <label for="transmission-host">Host</label>
+      <input class="u-full-width" type="text" id="transmission-host" name="value_1" value="{{ settings.transmission[1] }}" placeholder="gazelleui-transmission">
+
+      <label for="transmission-port">Port</label>
+      <input class="u-full-width" type="text" id="transmission-port" name="value_2" value="{{ settings.transmission[2] }}" placeholder="9091">
+      <input class="button u-pull-right" type="submit" value="Save">
+    </form>
+
+    <form action="/settings" method="post">
+      <input type="hidden" value="transmission_auth" name="setting">
+      <label for="transmission-username">Username</label>
+      <input class="u-full-width" type="text" id="transmission-username" name="value_1" value="{{ settings.transmission_auth[1] }}">
+
+      <label for="transmission-password">Password</label>
+      <input class="u-full-width" type="password" id="transmission-password" name="value_2" placeholder="••••••••••••••••">
+      <input class="button u-pull-right" type="submit" value="Save Login">
+    </form>
+
+    <form action="/settings/test_transmission" method="post">
+      <input class="button u-pull-right" type="submit" value="Test Connection">
+    </form>
+
     <h4>Network</h4>
     <p>The what port to listen on and who to respond to. Requires a restart. Defaults are fine for most users.</p>
     <form action="/settings" method="post">

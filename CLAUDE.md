@@ -49,6 +49,7 @@ The application runs on port 2020 by default.
 - **`database.py`** - SQLite3 operations. Schema defined in `SCHEMA` dict with auto-migration on init. Tables: `settings`, `torrents`, `user`, `subscriptions`. Database file: `config/data.sqlite3`
 - **`settings.py`** - Configuration management stored in database key-value pairs
 - **`torrent.py`** - Torrent download queue management and file operations
+- **`transmission.py`** - Read-only Transmission RPC client. Maps tracker torrent ids (parsed from each torrent's `comment` field, e.g. `https://redacted.sh/torrents.php?torrentid=123`) to local client state (`seeding`/`complete`/`downloading`), cached for 30 s, and decorates artist responses with `local_state`/`local_ratio`/`local_queued` so the snatch button can be disabled. Fails open: an unreachable client leaves the UI exactly as before.
 - **`autofetch.py`** - Subscription-based auto-fetching system with release type mappings (Album, EP, Compilation, etc.)
 - **`jobs.py`** - Scheduled task definitions for APScheduler
 - **`auth.py`** - Session-based authentication (username/password)
@@ -85,6 +86,7 @@ Gazelle tracker release types are mapped in `lib/autofetch.py` as an Enum (Album
 ### Configuration Notes
 
 - Settings are stored in SQLite, not files
+- `transmission` (host, port) and `transmission_auth` (username, password) are optional; when host is set, the artist page marks anything already in that Transmission instance and disables its download button. The settings page has a "Test Connection" button.
 - The `secret_key` for Flask sessions is auto-generated on first run and stored in database
 - Volume mounts: `./config:/app/config` and `./torrents:/torrents`
 - Torrent watch folder path: `/torrents/` (configurable via `torrent` setting)

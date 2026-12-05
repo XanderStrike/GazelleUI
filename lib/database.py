@@ -47,6 +47,8 @@ DEFAULT_SETTINGS = [
   ['webui_credentials', '', ''],
   ['network', '0.0.0.0', '2020'],
   ['torrent', '/torrents/', ''],
+  ['transmission', 'gazelleui-transmission', '9091'],
+  ['transmission_auth', '', ''],
   ['domain', 'https://redacted.sh', ''],
   ['discord', '', ''],
   ['use_tokens', 'false', '0'],

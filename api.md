@@ -33,3 +33,16 @@ curl -s \
 Query params:
 - `status` — optional, `queued` or `downloaded`
 - `limit` — optional, max 500, default 50
+
+## Transmission state
+
+When the Transmission settings are configured (host, port, optional login), torrents in
+artist search results carry three extra fields:
+
+- `local_state` — `seeding`, `complete`, `downloading`, or empty
+- `local_ratio` — upload ratio from the client
+- `local_queued` — true when the torrent is queued in GazelleUI but not yet in the client
+
+`POST /api/v1/downloads` answers `409` with `error: already in transmission client`
+instead of queueing a duplicate; `already queued` stays the answer for torrents that
+are only in GazelleUI's own queue.
