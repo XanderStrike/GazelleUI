@@ -450,6 +450,10 @@ tbody tr {
   color: #f3dcdc;
 }
 
+.setting-row.stack > .setting-key {
+  padding-top: 0;
+}
+
 .setting-control {
   min-width: 0;
 }
@@ -540,6 +544,12 @@ tbody tr {
 .setting-control .check input[type="checkbox"] {
   width: auto;
   margin: 0;
+  accent-color: #c07a7a;
+}
+
+#api-key {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 1.2rem;
 }
 
 @media (max-width: 750px) {

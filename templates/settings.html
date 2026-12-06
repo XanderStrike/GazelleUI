@@ -37,7 +37,7 @@
 
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="webui_credentials">
-        <div class="setting-row">
+        <div class="setting-row stack">
           <span class="setting-key">Login</span>
           <div class="setting-control stack-pair">
             <div class="stack">
@@ -46,7 +46,7 @@
             </div>
             <div class="stack">
               <label for="webui-password">Password</label>
-              <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep current" autocomplete="new-password">
+              <input type="password" id="webui-password" name="value_2" placeholder="Unchanged if blank" autocomplete="new-password">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
@@ -97,7 +97,7 @@
 
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="what_credentials">
-        <div class="setting-row">
+        <div class="setting-row stack">
           <span class="setting-key">Login</span>
           <div class="setting-control stack-pair">
             <div class="stack">
@@ -106,7 +106,7 @@
             </div>
             <div class="stack">
               <label for="what-password">Password</label>
-              <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep current">
+              <input type="password" id="what-password" name="value_2" placeholder="Unchanged if blank">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
@@ -149,7 +149,7 @@
 
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="transmission_auth">
-        <div class="setting-row">
+        <div class="setting-row stack">
           <span class="setting-key">Login</span>
           <div class="setting-control stack-pair">
             <div class="stack">
@@ -158,7 +158,7 @@
             </div>
             <div class="stack">
               <label for="transmission-password">Password</label>
-              <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep current">
+              <input type="password" id="transmission-password" name="value_2" placeholder="Unchanged if blank">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>

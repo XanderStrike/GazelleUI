@@ -73,7 +73,7 @@ class SettingsPageTest(unittest.TestCase):
   def test_password_fields_never_prefilled(self):
     for field in re.findall(r'<input[^>]*type="password"[^>]*>', self.html):
       self.assertNotIn('value=', field, field)
-      self.assertIn('Leave blank', field)
+      self.assertIn('Unchanged if blank', field)
 
   def test_password_placeholders_do_not_leak_values(self):
     self.assertNotIn('secret', self.html)
