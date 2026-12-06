@@ -6,7 +6,7 @@
 {%- endmacro %}
 {% block body %}
 {% set saved = request.args.get('saved') %}
-{% set cards = ['access', 'tracker', 'transmission', 'downloads', 'network', 'integrations'] %}
+{% set section_ids = ['access', 'tracker', 'transmission', 'downloads', 'network', 'integrations'] %}
 {% set flashes = get_flashed_messages(with_categories=true) %}
 
 <div class="settings-head">
@@ -17,198 +17,219 @@
 {% if message != None %}
   <p class="alert {{ message_class }}">{{ message }}</p>
 {% endif %}
-{% if flashes and saved not in cards %}
+{% if flashes and saved not in section_ids %}
   {{ alert_list(flashes) }}
 {% endif %}
 
-<div class="settings-grid">
+<div class="settings-layout">
+  <nav class="settings-nav" aria-label="Settings sections">
+    {% for id in section_ids %}
+      <a href="#{{ id }}"{% if saved == id %} class="active"{% endif %}>{{ id|capitalize }}</a>
+    {% endfor %}
+  </nav>
 
-  <section class="setting-card" id="access">
-    <h4>Access</h4>
-    <p class="hint">The login for this page, and the API key.</p>
-    {% if saved == 'access' %}{{ alert_list(flashes) }}{% endif %}
+  <div class="settings-panel">
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="webui_credentials">
-      <div class="setting-row">
-        <div class="setting-fields">
+    <section class="settings-section" id="access">
+      <h3>Access</h3>
+      <p class="hint">The login for this page, and the API key.</p>
+      {% if saved == 'access' %}{{ alert_list(flashes) }}{% endif %}
+
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="webui_credentials">
+        <div class="setting-row">
           <label for="webui-username">Username</label>
-          <input type="text" id="webui-username" name="value_1" value="{{ settings.webui_credentials[1] }}" autocomplete="username">
+          <div class="setting-control">
+            <input type="text" id="webui-username" name="value_1" value="{{ settings.webui_credentials[1] }}" autocomplete="username">
+          </div>
+        </div>
+        <div class="setting-row">
           <label for="webui-password">Password</label>
-          <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+          <div class="setting-control">
+            <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
+      </form>
 
-    <form class="setting-form" action="/settings/regenerate_api_key" method="post">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings/regenerate_api_key" method="post">
+        <div class="setting-row">
           <label for="api-key">API key</label>
-          <input type="text" id="api-key" value="{{ settings.api_key[1] }}" readonly>
-          <p class="field-hint">Send as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+          <div class="setting-control">
+            <input type="text" id="api-key" value="{{ settings.api_key[1] }}" readonly>
+            <p class="field-hint">Send as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Regenerate</button></div>
         </div>
-        <button class="button" type="submit">Regenerate</button>
-      </div>
-    </form>
-  </section>
+      </form>
+    </section>
 
-  <section class="setting-card" id="tracker">
-    <h4>Tracker</h4>
-    <p class="hint">The Gazelle site this instance talks to, and how it signs in.</p>
-    {% if saved == 'tracker' %}{{ alert_list(flashes) }}{% endif %}
+    <section class="settings-section" id="tracker">
+      <h3>Tracker</h3>
+      <p class="hint">The Gazelle site this instance talks to, and how it signs in.</p>
+      {% if saved == 'tracker' %}{{ alert_list(flashes) }}{% endif %}
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="domain">
-      <input type="hidden" name="value_2" value="">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="domain">
+        <input type="hidden" name="value_2" value="">
+        <div class="setting-row">
           <label for="domain">Domain</label>
-          <input type="text" id="domain" name="value_1" value="{{ settings.domain[1] }}" placeholder="https://redacted.sh">
+          <div class="setting-control">
+            <input type="text" id="domain" name="value_1" value="{{ settings.domain[1] }}" placeholder="https://redacted.sh">
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
+      </form>
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="what_auth">
-      <input type="hidden" name="value_2" value="">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="what_auth">
+        <input type="hidden" name="value_2" value="">
+        <div class="setting-row">
           <label for="what-auth">Session cookie</label>
-          <input type="text" id="what-auth" name="value_1" value="{{ settings.what_auth[1] }}" placeholder="optional, overrides the login below">
+          <div class="setting-control">
+            <input type="text" id="what-auth" name="value_1" value="{{ settings.what_auth[1] }}" placeholder="optional">
+            <p class="field-hint">Overrides the username and password below.</p>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
+      </form>
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="what_credentials">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="what_credentials">
+        <div class="setting-row">
           <label for="what-username">Username</label>
-          <input type="text" id="what-username" name="value_1" value="{{ settings.what_credentials[1] }}">
+          <div class="setting-control">
+            <input type="text" id="what-username" name="value_1" value="{{ settings.what_credentials[1] }}">
+          </div>
+        </div>
+        <div class="setting-row">
           <label for="what-password">Password</label>
-          <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep the current password">
+          <div class="setting-control">
+            <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep the current password">
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
+      </form>
 
-    <form class="setting-form" id="tokens-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="use_tokens">
-      <input type="hidden" name="value_1" id="use-tokens-hidden" value="{% if settings.use_tokens[1] == 'true' %}true{% else %}false{% endif %}">
-      <input type="hidden" name="value_2" value="{{ settings.use_tokens[2] }}">
-      <div class="setting-row">
-        <div class="setting-fields setting-check">
-          <input type="checkbox" id="use-tokens" {% if settings.use_tokens[1] == 'true' %}checked{% endif %}>
-          <label for="use-tokens">Use freeleech tokens when available ({{ settings.use_tokens[2]|int }} left)</label>
+      <form class="setting" id="tokens-form" action="/settings" method="post">
+        <input type="hidden" name="setting" value="use_tokens">
+        <input type="hidden" name="value_1" id="use-tokens-hidden" value="{% if settings.use_tokens[1] == 'true' %}true{% else %}false{% endif %}">
+        <input type="hidden" name="value_2" value="{{ settings.use_tokens[2] }}">
+        <div class="setting-row">
+          <label for="use-tokens">Freeleech tokens</label>
+          <div class="setting-control">
+            <label class="check" for="use-tokens">
+              <input type="checkbox" id="use-tokens" {% if settings.use_tokens[1] == 'true' %}checked{% endif %}>
+              Use tokens when available ({{ settings.use_tokens[2]|int }} left)
+            </label>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
-  </section>
+      </form>
+    </section>
 
-  <section class="setting-card" id="transmission">
-    <h4>Transmission</h4>
-    <p class="hint">Optional. Releases already in this client are marked, and their download button is disabled.</p>
-    {% if saved == 'transmission' %}{{ alert_list(flashes) }}{% endif %}
+    <section class="settings-section" id="transmission">
+      <h3>Transmission</h3>
+      <p class="hint">Optional. Releases already in this client are marked, and their download button is disabled.</p>
+      {% if saved == 'transmission' %}{{ alert_list(flashes) }}{% endif %}
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="transmission">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="transmission">
+        <div class="setting-row">
           <label for="transmission-host">Host and port</label>
-          <div class="setting-pair">
-            <input type="text" id="transmission-host" name="value_1" value="{{ settings.transmission[1] }}" placeholder="gazelleui-transmission">
-            <input type="text" id="transmission-port" name="value_2" value="{{ settings.transmission[2] }}" placeholder="9091">
+          <div class="setting-control setting-pair">
+            <input type="text" id="transmission-host" name="value_1" value="{{ settings.transmission[1] }}" placeholder="gazelleui-transmission" aria-label="Transmission host">
+            <input type="text" id="transmission-port" name="value_2" value="{{ settings.transmission[2] }}" placeholder="9091" aria-label="Transmission port">
           </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
+      </form>
 
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="transmission_auth">
-      <div class="setting-row">
-        <div class="setting-fields">
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="transmission_auth">
+        <div class="setting-row">
           <label for="transmission-username">Username</label>
-          <input type="text" id="transmission-username" name="value_1" value="{{ settings.transmission_auth[1] }}">
-          <label for="transmission-password">Password</label>
-          <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep the current password">
-        </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
-
-    <form class="setting-form" action="/settings/test_transmission" method="post">
-      <div class="setting-row">
-        <div class="setting-fields">
-          <p class="field-hint">Reads the torrent list over RPC; nothing is changed.</p>
-        </div>
-        <button class="button" type="submit">Test connection</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="setting-card" id="downloads">
-    <h4>Downloads</h4>
-    <p class="hint">Where GazelleUI writes the torrent files it snatches.</p>
-    {% if saved == 'downloads' %}{{ alert_list(flashes) }}{% endif %}
-
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="torrent">
-      <input type="hidden" name="value_2" value="">
-      <div class="setting-row">
-        <div class="setting-fields">
-          <label for="torrent-path">Save location</label>
-          <input type="text" id="torrent-path" name="value_1" value="{{ settings.torrent[1] }}" placeholder="/torrents/">
-          <p class="field-hint">Must end in a slash. Transmission watches this folder.</p>
-        </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="setting-card" id="network">
-    <h4>Network</h4>
-    <p class="hint">Where the web UI listens. Requires a restart.</p>
-    {% if saved == 'network' %}{{ alert_list(flashes) }}{% endif %}
-
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="network">
-      <div class="setting-row">
-        <div class="setting-fields">
-          <label for="network-bind">Bind and port</label>
-          <div class="setting-pair">
-            <input type="text" id="network-bind" name="value_1" value="{{ settings.network[1] }}" placeholder="0.0.0.0">
-            <input type="text" id="network-port" name="value_2" value="{{ settings.network[2] }}" placeholder="2020">
+          <div class="setting-control">
+            <input type="text" id="transmission-username" name="value_1" value="{{ settings.transmission_auth[1] }}">
           </div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="setting-card" id="integrations">
-    <h4>Integrations</h4>
-    <p class="hint">Optional notifications.</p>
-    {% if saved == 'integrations' %}{{ alert_list(flashes) }}{% endif %}
-
-    <form class="setting-form" action="/settings" method="post">
-      <input type="hidden" name="setting" value="discord">
-      <input type="hidden" name="value_2" value="">
-      <div class="setting-row">
-        <div class="setting-fields">
-          <label for="discord-url">Discord webhook</label>
-          <input type="text" id="discord-url" name="value_1" value="{{ settings.discord[1] }}" placeholder="https://discord.com/api/webhooks/…">
-          <p class="field-hint">Posted to when a download starts.</p>
+        <div class="setting-row">
+          <label for="transmission-password">Password</label>
+          <div class="setting-control">
+            <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep the current password">
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
-        <button class="button" type="submit">Save</button>
-      </div>
-    </form>
-  </section>
+      </form>
 
+      <form class="setting" action="/settings/test_transmission" method="post">
+        <div class="setting-row">
+          <span class="setting-key">Connection</span>
+          <div class="setting-control">
+            <p class="field-hint">Reads the torrent list over RPC; nothing is changed.</p>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Test</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="settings-section" id="downloads">
+      <h3>Downloads</h3>
+      <p class="hint">Where GazelleUI writes the torrent files it snatches.</p>
+      {% if saved == 'downloads' %}{{ alert_list(flashes) }}{% endif %}
+
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="torrent">
+        <input type="hidden" name="value_2" value="">
+        <div class="setting-row">
+          <label for="torrent-path">Save location</label>
+          <div class="setting-control">
+            <input type="text" id="torrent-path" name="value_1" value="{{ settings.torrent[1] }}" placeholder="/torrents/">
+            <p class="field-hint">Must end in a slash. Transmission watches this folder.</p>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="settings-section" id="network">
+      <h3>Network</h3>
+      <p class="hint">Where the web UI listens. Requires a restart.</p>
+      {% if saved == 'network' %}{{ alert_list(flashes) }}{% endif %}
+
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="network">
+        <div class="setting-row">
+          <label for="network-bind">Bind and port</label>
+          <div class="setting-control setting-pair">
+            <input type="text" id="network-bind" name="value_1" value="{{ settings.network[1] }}" placeholder="0.0.0.0" aria-label="Bind address">
+            <input type="text" id="network-port" name="value_2" value="{{ settings.network[2] }}" placeholder="2020" aria-label="Port">
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="settings-section" id="integrations">
+      <h3>Integrations</h3>
+      <p class="hint">Optional notifications.</p>
+      {% if saved == 'integrations' %}{{ alert_list(flashes) }}{% endif %}
+
+      <form class="setting" action="/settings" method="post">
+        <input type="hidden" name="setting" value="discord">
+        <input type="hidden" name="value_2" value="">
+        <div class="setting-row">
+          <label for="discord-url">Discord webhook</label>
+          <div class="setting-control">
+            <input type="text" id="discord-url" name="value_1" value="{{ settings.discord[1] }}" placeholder="https://discord.com/api/webhooks/…">
+            <p class="field-hint">Posted to when a download starts.</p>
+          </div>
+          <div class="setting-actions"><button class="button" type="submit">Save</button></div>
+        </div>
+      </form>
+    </section>
+
+  </div>
 </div>
 
 <script>
@@ -219,6 +240,22 @@
     box.addEventListener('change', sync);
     document.getElementById('tokens-form').addEventListener('submit', sync);
     sync();
+  })();
+
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('.settings-nav a'));
+    var sections = [].slice.call(document.querySelectorAll('.settings-section'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (link) { byId[link.getAttribute('href').slice(1)] = link; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) { link.classList.remove('active'); });
+        if (byId[entry.target.id]) byId[entry.target.id].classList.add('active');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(function (section) { observer.observe(section); });
   })();
 </script>
 {% endblock %}

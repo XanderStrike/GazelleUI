@@ -352,75 +352,104 @@ tbody tr {
   font-size: 1.3rem;
 }
 
-.settings-grid {
+.settings-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(32rem, 1fr));
-  gap: 2rem;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2.4rem;
   align-items: start;
 }
 
-.setting-card {
+.settings-nav {
+  position: sticky;
+  top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.settings-nav a {
+  display: block;
+  padding: .7rem 1rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  color: #e2c4c4;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+.settings-nav a:hover {
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+}
+
+.settings-nav a.active {
+  background: rgba(255, 255, 255, .08);
+  border-left-color: #c07a7a;
+  color: #fff;
+}
+
+.settings-panel {
   background: #522626;
   border: 1px solid #7a3a3a;
   border-radius: 8px;
+}
+
+.settings-section {
   padding: 2rem;
   scroll-margin-top: 2rem;
 }
 
-.setting-card h4 {
-  margin: 0 0 .4rem;
-  font-size: 2rem;
+.settings-section + .settings-section {
+  border-top: 1px solid #7a3a3a;
 }
 
-.setting-card .hint {
-  margin: 0 0 1.6rem;
+.settings-section h3 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+.settings-section > .hint {
+  margin: .3rem 0 0;
   color: #e6c9c9;
-  font-size: 1.3rem;
-  line-height: 1.5;
+  font-size: 1.25rem;
 }
 
-.setting-form {
-  margin: 0 0 1.4rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid rgba(255, 255, 255, .1);
+.setting {
+  margin-top: 1.8rem;
 }
 
-.setting-form:first-of-type {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.setting-form:last-child {
-  margin-bottom: 0;
+.setting + .setting {
+  margin-top: 1.8rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(255, 255, 255, .08);
 }
 
 .setting-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 11rem;
+  gap: .4rem 1.6rem;
+  align-items: center;
 }
 
-.setting-fields {
-  flex: 1 1 auto;
-  min-width: 0;
+.setting-row + .setting-row {
+  margin-top: .6rem;
 }
 
-.setting-fields label {
-  display: block;
-  margin: 0 0 .4rem;
-  font-size: 1.2rem;
+.setting-row > label,
+.setting-row > .setting-key {
+  font-size: 1.3rem;
   font-weight: 500;
   color: #f3dcdc;
 }
 
-.setting-fields input + label {
-  margin-top: 1rem;
+.setting-control {
+  min-width: 0;
 }
 
-.setting-fields input[type="text"],
-.setting-fields input[type="password"] {
+.setting-control input[type="text"],
+.setting-control input[type="password"] {
   width: 100%;
-  margin-bottom: 0;
+  margin: 0;
   height: 38px;
 }
 
@@ -430,55 +459,54 @@ tbody tr {
   gap: 1rem;
 }
 
-.setting-card code {
+.field-hint {
+  margin: .4rem 0 0;
+  font-size: 1.15rem;
+  color: #d6b7b7;
+}
+
+.settings-panel code {
   background: rgba(0, 0, 0, .25);
   border-radius: 3px;
   padding: .1rem .4rem;
   font-size: 1.1rem;
 }
 
-.field-hint {
-  margin: .5rem 0 0;
-  font-size: 1.2rem;
-  color: #dcc0c0;
+.setting-actions {
+  text-align: right;
 }
 
-.setting-row .button {
-  flex: 0 0 auto;
+.setting-actions .button {
+  width: 100%;
   margin: 0;
   height: 38px;
   line-height: 36px;
-  padding: 0 16px;
+  padding: 0 10px;
   background: #8a4a4a;
   border-color: #a05a5a;
+  font-size: 1.05rem;
 }
 
-.setting-row .button:hover {
+.setting-actions .button:hover {
   background: #a05a5a;
   border-color: #b06a6a;
   color: #fff;
 }
 
-.setting-check {
+.setting-control .check {
   display: flex;
-  align-items: flex-start;
-  gap: .8rem;
+  align-items: center;
+  gap: .7rem;
+  font-size: 1.25rem;
+  color: #f3dcdc;
 }
 
-.setting-check input[type="checkbox"] {
-  flex: 0 0 auto;
+.setting-control .check input[type="checkbox"] {
   width: auto;
-  height: auto;
-  margin: .3rem 0 0;
-}
-
-.setting-check label {
   margin: 0;
-  font-weight: 400;
-  font-size: 1.35rem;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 750px) {
   .settings-head {
     display: block;
   }
@@ -487,12 +515,44 @@ tbody tr {
     margin-top: .4rem;
   }
 
-  .setting-row {
-    flex-direction: column;
-    align-items: stretch;
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
   }
 
-  .setting-row .button {
-    width: 100%;
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+
+  .settings-nav a {
+    padding: .4rem 1rem;
+    border: 1px solid #7a3a3a;
+    border-radius: 999px;
+  }
+
+  .settings-nav a.active {
+    border-color: #c07a7a;
+    background: rgba(255, 255, 255, .08);
+  }
+
+  .settings-section {
+    padding: 1.6rem;
+  }
+
+  .setting-row {
+    grid-template-columns: 1fr;
+    gap: .3rem;
+  }
+
+  .setting-row + .setting-row {
+    margin-top: .8rem;
+  }
+
+  .setting-actions {
+    margin-top: .6rem;
+    text-align: left;
   }
 }

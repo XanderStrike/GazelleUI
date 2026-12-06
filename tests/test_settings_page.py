@@ -43,6 +43,17 @@ class SettingsPageTest(unittest.TestCase):
     for card in CARD_IDS:
       self.assertIn('id="%s"' % card, self.html)
 
+  def test_nav_links_to_sections(self):
+    match = re.search(r'<nav class="settings-nav".*?</nav>', self.html, re.S)
+    nav = match.group(0) if match else ''
+    self.assertIn('settings-nav', nav)
+    for card in CARD_IDS:
+      self.assertIn('href="#%s"' % card, nav)
+
+  def test_single_panel_with_six_sections(self):
+    self.assertEqual(self.html.count('class="settings-panel"'), 1)
+    self.assertEqual(self.html.count('class="settings-section"'), 6)
+
   def test_no_duplicate_ids(self):
     ids = re.findall(r'\bid="([^"]+)"', self.html)
     self.assertEqual(len(ids), len(set(ids)), [i for i in ids if ids.count(i) > 1])
@@ -82,7 +93,7 @@ class SettingsPageTest(unittest.TestCase):
 
   def test_alert_at_top_without_saved_param(self):
     html = render(flashes=[('alert-error', 'Nope.')])
-    self.assertLess(html.index('Nope.'), html.index('class="settings-grid"'))
+    self.assertLess(html.index('Nope.'), html.index('class="settings-layout"'))
 
   def test_index_credentials_prompt_still_renders(self):
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(TEMPLATES), autoescape=True)
