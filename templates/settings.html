@@ -46,7 +46,7 @@
             </div>
             <div class="stack">
               <label for="webui-password">Password</label>
-              <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+              <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep current" autocomplete="new-password">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
@@ -106,7 +106,7 @@
             </div>
             <div class="stack">
               <label for="what-password">Password</label>
-              <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep the current password">
+              <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep current">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
@@ -158,7 +158,7 @@
             </div>
             <div class="stack">
               <label for="transmission-password">Password</label>
-              <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep the current password">
+              <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep current">
             </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
@@ -260,7 +260,10 @@
         if (section.getBoundingClientRect().top <= line) current = section;
       });
       links.forEach(function (link) {
-        link.classList.toggle('active', byId[current.id] === link);
+        var active = byId[current.id] === link;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
       });
     }
     function onScroll() {

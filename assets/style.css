@@ -384,9 +384,15 @@ tbody tr {
 }
 
 .settings-nav a.active {
-  background: rgba(255, 255, 255, .08);
-  border-left-color: #c07a7a;
+  background: rgba(255, 255, 255, .12);
+  border-left-color: #d08a8a;
   color: #fff;
+  font-weight: 600;
+}
+
+.settings-nav a:focus-visible {
+  outline: 2px solid #c07a7a;
+  outline-offset: 2px;
 }
 
 .settings-panel {
@@ -429,7 +435,7 @@ tbody tr {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr) 11rem;
   gap: .4rem 1.6rem;
-  align-items: center;
+  align-items: start;
 }
 
 .setting-row + .setting-row {
@@ -438,6 +444,7 @@ tbody tr {
 
 .setting-row > label,
 .setting-row > .setting-key {
+  padding-top: .7rem;
   font-size: 1.3rem;
   font-weight: 500;
   color: #f3dcdc;
@@ -488,6 +495,7 @@ tbody tr {
 }
 
 .setting-actions {
+  align-self: end;
   text-align: right;
 }
 
@@ -524,6 +532,7 @@ tbody tr {
   display: flex;
   align-items: center;
   gap: .7rem;
+  min-height: 38px;
   font-size: 1.25rem;
   color: #f3dcdc;
 }
@@ -582,6 +591,11 @@ tbody tr {
   .setting-row {
     grid-template-columns: 1fr;
     gap: .3rem;
+  }
+
+  .setting-row > label,
+  .setting-row > .setting-key {
+    padding-top: 0;
   }
 
   .setting-row + .setting-row {
