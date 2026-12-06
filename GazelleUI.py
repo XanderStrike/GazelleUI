@@ -75,6 +75,23 @@ def handle_unexpected_error(e):
   return render_template('error.html', title='Something went wrong', message=message), 500
 
 
+# Settings that have a password in value_2 and must not be wiped by a blank form field
+SETTINGS_PASSWORD_KEYS = ('webui_credentials', 'what_credentials', 'transmission_auth')
+
+# Where the settings page should scroll after saving a given setting
+SETTINGS_ANCHORS = {
+  'webui_credentials': 'access',
+  'domain': 'tracker',
+  'what_auth': 'tracker',
+  'what_credentials': 'tracker',
+  'use_tokens': 'tracker',
+  'transmission': 'transmission',
+  'transmission_auth': 'transmission',
+  'torrent': 'downloads',
+  'network': 'network',
+  'discord': 'integrations',
+}
+
 # Routes
 @app.route("/login", methods=['GET', 'POST'])
 def login():
@@ -161,18 +178,29 @@ def group_info():
 @app.route("/settings", methods=['GET', 'POST'])
 @login_required
 def settings_path():
-  output = {'message':None,'class':None}
   if request.method == 'POST':
-    if request.form.get('setting') == 'api_key':
-      output = {'class': 'alert-error', 'message': 'api key is read-only. use regenerate.'}
-    else:
-      form = request.form.to_dict()
-      # An empty password field means "keep the stored one" rather than wipe it.
-      if form.get('setting') == 'transmission_auth' and not (form.get('value_2') or '').strip():
-        form['value_2'] = settings.get('transmission_auth')[2]
-      output = settings.update(form)
-      wat.bust_handle_cache()
-  return render_template('settings.html', settings=settings.get_all(), message=output['message'], message_class=output['class'], userinfo=database.userinfo())
+    form = request.form.to_dict()
+    setting = form.get('setting')
+
+    if setting == 'api_key':
+      flash('The API key is read-only. Use Regenerate.', 'alert-error')
+      return redirect('/settings?saved=access#access')
+
+    # An empty password field means "keep the stored one" rather than wipe it.
+    if setting in SETTINGS_PASSWORD_KEYS and not (form.get('value_2') or '').strip():
+      form['value_2'] = settings.get(setting)[2]
+
+    output = settings.update(form)
+    wat.bust_handle_cache()
+    flash(output['message'] or 'Settings updated.', output['class'] or 'alert-success')
+
+    section = SETTINGS_ANCHORS.get(setting)
+    if section:
+      return redirect('/settings?saved=%s#%s' % (section, section))
+    return redirect('/settings')
+
+  return render_template('settings.html', settings=settings.get_all(),
+                         message=None, userinfo=database.userinfo())
 
 
 @app.route('/settings/test_transmission', methods=['POST'])
@@ -180,14 +208,11 @@ def settings_path():
 def test_transmission_path():
   result = transmission.test_connection()
   if result['ok']:
-    message = 'Transmission OK: %d torrents, %d seeding (%d ms).' % (
-      result['torrents'], result['seeding'], result['ms'])
-    message_class = 'alert-success'
+    flash('Transmission OK: %d torrents, %d seeding (%d ms).' % (
+      result['torrents'], result['seeding'], result['ms']), 'alert-success')
   else:
-    message = 'Transmission unreachable: ' + result['error']
-    message_class = 'alert-error'
-  return render_template('settings.html', settings=settings.get_all(), message=message,
-                         message_class=message_class, userinfo=database.userinfo())
+    flash('Transmission unreachable: ' + result['error'], 'alert-error')
+  return redirect('/settings?saved=transmission#transmission')
 
 
 @app.route('/settings/regenerate_api_key', methods=['POST'])
@@ -195,7 +220,7 @@ def test_transmission_path():
 def regenerate_api_key_path():
   regenerate_api_key()
   flash('API Key Regenerated.', 'alert-success')
-  return redirect('/settings')
+  return redirect('/settings?saved=access#access')
 
 @app.route("/snatches")
 @login_required
