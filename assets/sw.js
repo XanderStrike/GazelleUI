@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gazelleui-v3';
+const CACHE_NAME = 'gazelleui-v4';
 const urlsToCache = [
   '/assets/style.css',
   '/assets/normalize.css',

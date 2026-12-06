@@ -348,7 +348,7 @@ tbody tr {
 
 .settings-head p {
   margin: 0;
-  color: #e8cfcf;
+  color: #f0dada;
   font-size: 1.3rem;
 }
 
@@ -365,11 +365,12 @@ tbody tr {
   display: flex;
   flex-direction: column;
   gap: .2rem;
+  margin: -.7rem 0 0 -.9rem;
 }
 
 .settings-nav a {
   display: block;
-  padding: .7rem 1rem;
+  padding: .7rem .9rem;
   border-left: 2px solid transparent;
   border-radius: 0 4px 4px 0;
   color: #e2c4c4;
@@ -410,7 +411,7 @@ tbody tr {
 
 .settings-section > .hint {
   margin: .3rem 0 0;
-  color: #e6c9c9;
+  color: #ecd4d4;
   font-size: 1.25rem;
 }
 
@@ -459,10 +460,24 @@ tbody tr {
   gap: 1rem;
 }
 
+.stack-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.stack label {
+  display: block;
+  margin: 0 0 .3rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: #e6c9c9;
+}
+
 .field-hint {
   margin: .4rem 0 0;
-  font-size: 1.15rem;
-  color: #d6b7b7;
+  font-size: 1.2rem;
+  color: #e0c4c4;
 }
 
 .settings-panel code {
@@ -493,6 +508,18 @@ tbody tr {
   color: #fff;
 }
 
+.setting-actions .secondary {
+  background: transparent;
+  border-color: #a05a5a;
+  color: #f3dcdc;
+}
+
+.setting-actions .secondary:hover {
+  background: rgba(255, 255, 255, .08);
+  border-color: #c07a7a;
+  color: #fff;
+}
+
 .setting-control .check {
   display: flex;
   align-items: center;
@@ -509,6 +536,7 @@ tbody tr {
 @media (max-width: 750px) {
   .settings-head {
     display: block;
+    margin-bottom: 1.2rem;
   }
 
   .settings-head p {
@@ -523,12 +551,21 @@ tbody tr {
   .settings-nav {
     position: static;
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     gap: .6rem;
+    margin: 0;
+    padding-bottom: .2rem;
+    scrollbar-width: none;
+  }
+
+  .settings-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .settings-nav a {
-    padding: .4rem 1rem;
+    white-space: nowrap;
+    padding: .55rem 1.1rem;
     border: 1px solid #7a3a3a;
     border-radius: 999px;
   }
@@ -549,6 +586,11 @@ tbody tr {
 
   .setting-row + .setting-row {
     margin-top: .8rem;
+  }
+
+  .setting-pair,
+  .stack-pair {
+    grid-template-columns: 1fr;
   }
 
   .setting-actions {

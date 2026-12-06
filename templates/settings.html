@@ -38,15 +38,16 @@
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="webui_credentials">
         <div class="setting-row">
-          <label for="webui-username">Username</label>
-          <div class="setting-control">
-            <input type="text" id="webui-username" name="value_1" value="{{ settings.webui_credentials[1] }}" autocomplete="username">
-          </div>
-        </div>
-        <div class="setting-row">
-          <label for="webui-password">Password</label>
-          <div class="setting-control">
-            <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+          <span class="setting-key">Login</span>
+          <div class="setting-control stack-pair">
+            <div class="stack">
+              <label for="webui-username">Username</label>
+              <input type="text" id="webui-username" name="value_1" value="{{ settings.webui_credentials[1] }}" autocomplete="username">
+            </div>
+            <div class="stack">
+              <label for="webui-password">Password</label>
+              <input type="password" id="webui-password" name="value_2" placeholder="Leave blank to keep the current password" autocomplete="new-password">
+            </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
@@ -59,7 +60,7 @@
             <input type="text" id="api-key" value="{{ settings.api_key[1] }}" readonly>
             <p class="field-hint">Send as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
           </div>
-          <div class="setting-actions"><button class="button" type="submit">Regenerate</button></div>
+          <div class="setting-actions"><button class="button secondary" type="submit">Regenerate</button></div>
         </div>
       </form>
     </section>
@@ -97,15 +98,16 @@
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="what_credentials">
         <div class="setting-row">
-          <label for="what-username">Username</label>
-          <div class="setting-control">
-            <input type="text" id="what-username" name="value_1" value="{{ settings.what_credentials[1] }}">
-          </div>
-        </div>
-        <div class="setting-row">
-          <label for="what-password">Password</label>
-          <div class="setting-control">
-            <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep the current password">
+          <span class="setting-key">Login</span>
+          <div class="setting-control stack-pair">
+            <div class="stack">
+              <label for="what-username">Username</label>
+              <input type="text" id="what-username" name="value_1" value="{{ settings.what_credentials[1] }}">
+            </div>
+            <div class="stack">
+              <label for="what-password">Password</label>
+              <input type="password" id="what-password" name="value_2" placeholder="Leave blank to keep the current password">
+            </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
@@ -148,15 +150,16 @@
       <form class="setting" action="/settings" method="post">
         <input type="hidden" name="setting" value="transmission_auth">
         <div class="setting-row">
-          <label for="transmission-username">Username</label>
-          <div class="setting-control">
-            <input type="text" id="transmission-username" name="value_1" value="{{ settings.transmission_auth[1] }}">
-          </div>
-        </div>
-        <div class="setting-row">
-          <label for="transmission-password">Password</label>
-          <div class="setting-control">
-            <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep the current password">
+          <span class="setting-key">Login</span>
+          <div class="setting-control stack-pair">
+            <div class="stack">
+              <label for="transmission-username">Username</label>
+              <input type="text" id="transmission-username" name="value_1" value="{{ settings.transmission_auth[1] }}">
+            </div>
+            <div class="stack">
+              <label for="transmission-password">Password</label>
+              <input type="password" id="transmission-password" name="value_2" placeholder="Leave blank to keep the current password">
+            </div>
           </div>
           <div class="setting-actions"><button class="button" type="submit">Save</button></div>
         </div>
@@ -168,7 +171,7 @@
           <div class="setting-control">
             <p class="field-hint">Reads the torrent list over RPC; nothing is changed.</p>
           </div>
-          <div class="setting-actions"><button class="button" type="submit">Test</button></div>
+          <div class="setting-actions"><button class="button secondary" type="submit">Test</button></div>
         </div>
       </form>
     </section>
@@ -245,17 +248,29 @@
   (function () {
     var links = [].slice.call(document.querySelectorAll('.settings-nav a'));
     var sections = [].slice.call(document.querySelectorAll('.settings-section'));
-    if (!links.length || !('IntersectionObserver' in window)) return;
+    if (!links.length || !sections.length) return;
     var byId = {};
     links.forEach(function (link) { byId[link.getAttribute('href').slice(1)] = link; });
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        links.forEach(function (link) { link.classList.remove('active'); });
-        if (byId[entry.target.id]) byId[entry.target.id].classList.add('active');
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var line = window.innerHeight * 0.3;
+      var current = sections[0];
+      sections.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= line) current = section;
       });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    sections.forEach(function (section) { observer.observe(section); });
+      links.forEach(function (link) {
+        link.classList.toggle('active', byId[current.id] === link);
+      });
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', update);
+    update();
   })();
 </script>
 {% endblock %}
