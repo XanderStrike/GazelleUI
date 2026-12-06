@@ -11,7 +11,7 @@
   <tbody>
     {% for t in torrents %}
       <tr>
-        <td class='medium-up-column'>{{ t[1] }}</td>
+        <td class='medium-up-column'><a href="/artist?q={{ t[1] | urlencode }}">{{ t[1] }}</a></td>
         <td>{{ t[2] }} / {{ t[3] }}</td>
         <td class='small-up-column'>{{ t[4] }}</td>
         <td class='medium-up-column'>{{ t[5] }}</td>
